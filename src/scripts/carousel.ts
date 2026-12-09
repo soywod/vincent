@@ -26,7 +26,7 @@ const arrows = [
 ]
 
 /** About 40 px per second, whatever the number of reels. */
-const SPEED = 40
+const SPEED = 28
 /** Auto-scroll waits this long after an arrow or a swipe. */
 const IDLE = 3000
 /**
