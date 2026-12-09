@@ -37,5 +37,6 @@
 
 .legal__title {
   font-size: clamp(3rem, 9vw, 6rem);
+  font-weight: 600;
   line-height: 0.9;
 }
