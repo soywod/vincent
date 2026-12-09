@@ -2,16 +2,14 @@
 //
 // With a mouse, a preview plays while its card is hovered or focused
 // from the keyboard. Without a pointer to hover with, the grid card
-// crossing the middle of the screen plays, and in the reels carousel,
-// while it is at least half visible, the three cards nearest its centre
-// play. A preview file is only requested the first time its card plays.
+// crossing the middle of the screen plays, and so do the reels entirely
+// inside the viewport. A preview file is only requested the first time
+// its card plays.
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const touchOnly = matchMedia('(hover: none)')
 
-/** Reels playing at once on touch screens, around the carousel centre. */
-const CENTRAL_REELS = 3
-/** How often the moving carousel's central reels are re-picked, in ms. */
+/** How often the reels entirely on screen are re-picked, in ms. */
 const REPICK = 250
 
 const cards = [...document.querySelectorAll<HTMLAnchorElement>('.work')]
@@ -26,8 +24,8 @@ const barOf = (card: HTMLElement) =>
 
 /** The one card previewed by hover, focus or the middle line. */
 let active: HTMLAnchorElement | null = null
-/** The central reels previewed on touch screens. */
-const centralReels = new Set<HTMLAnchorElement>()
+/** The reels entirely on screen, previewed on touch screens. */
+const wholeReels = new Set<HTMLAnchorElement>()
 let suspended = false
 /** Re-evaluates what plays on touch devices, after a suspension. */
 const rechecks: (() => void)[] = []
@@ -73,8 +71,8 @@ export function suspendPreviews(value: boolean) {
   suspended = value
   if (value) {
     if (active) stop(active)
-    for (const card of centralReels) halt(card)
-    centralReels.clear()
+    for (const card of wholeReels) halt(card)
+    wholeReels.clear()
   } else {
     for (const recheck of rechecks) recheck()
   }
@@ -137,51 +135,47 @@ if (touchPreviews) {
 }
 
 if (touchPreviews && reels) {
-  let visible = false
+  let onScreen = false
   let timer: ReturnType<typeof setInterval> | undefined
 
-  // The reels (copies included) whose centres are nearest the
-  // carousel's centre play; the others stop.
+  // The reels (copies included) entirely inside the viewport play; the
+  // others stop.
   const pick = () => {
-    const box = reels.getBoundingClientRect()
-    const middle = box.left + box.width / 2
-    const central = new Set(
-      visible && !suspended
-        ? [...reels.querySelectorAll<HTMLAnchorElement>('.work')]
-            .map((card) => {
-              const { left, width } = card.getBoundingClientRect()
-              return { card, distance: Math.abs(left + width / 2 - middle) }
-            })
-            .sort((a, b) => a.distance - b.distance)
-            .slice(0, CENTRAL_REELS)
-            .map(({ card }) => card)
+    const width = document.documentElement.clientWidth
+    const height = window.innerHeight
+    const whole = new Set(
+      onScreen && !suspended
+        ? [...reels.querySelectorAll<HTMLAnchorElement>('.work')].filter(
+            (card) => {
+              const { top, right, bottom, left } = card.getBoundingClientRect()
+              return left >= 0 && right <= width && top >= 0 && bottom <= height
+            },
+          )
         : [],
     )
 
-    for (const card of centralReels) {
-      if (!central.has(card)) {
+    for (const card of wholeReels) {
+      if (!whole.has(card)) {
         halt(card)
-        centralReels.delete(card)
+        wholeReels.delete(card)
       }
     }
-    for (const card of central) {
-      if (!centralReels.has(card)) {
-        centralReels.add(card)
+    for (const card of whole) {
+      if (!wholeReels.has(card)) {
+        wholeReels.add(card)
         play(card)
       }
     }
   }
 
-  // The carousel keeps moving: re-pick while it is on screen only.
-  new IntersectionObserver(
-    ([entry]) => {
-      visible = entry.intersectionRatio >= 0.5
-      clearInterval(timer)
-      if (visible) timer = setInterval(pick, REPICK)
-      pick()
-    },
-    { threshold: [0, 0.5, 1] },
-  ).observe(reels)
+  // The carousel keeps moving and the page scrolls: re-pick while the
+  // carousel is on screen only.
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting
+    clearInterval(timer)
+    if (onScreen) timer = setInterval(pick, REPICK)
+    pick()
+  }).observe(reels)
 
   rechecks.push(pick)
 }
