@@ -1,33 +1,33 @@
 ---
-import { fullName, site } from '../content'
+import { fullName, homePath, site } from '../content'
 import './Hero.css'
 
 const { portrait } = site
 const [lead, strong, rest] = site.tagline
+
+const srcset = (format: string) =>
+  portrait.widths
+    .map((width) => `${homePath}${portrait.name}-${width}.${format} ${width}w`)
+    .join(', ')
+// Rendered width of the portrait, as set in Hero.css.
+const sizes = '(max-width: 640px) 148px, clamp(160px, 18vw, 260px)'
 ---
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero__identity">
-    {
-      portrait ? (
-        <img
-          class="hero__portrait"
-          src={portrait.src}
-          width={portrait.width}
-          height={portrait.height}
-          alt={`Portrait de ${fullName}`}
-          fetchpriority="high"
-        />
-      ) : (
-        <div
-          class="hero__portrait hero__portrait--empty"
-          role="img"
-          aria-label={`Portrait de ${fullName}, photo à venir`}
-        >
-          <span class="mono">[Portrait · photo à venir]</span>
-        </div>
-      )
-    }
+    <picture>
+      <source type="image/avif" srcset={srcset('avif')} sizes={sizes} />
+      <img
+        class="hero__portrait"
+        src={`${homePath}${portrait.name}-${portrait.widths[1]}.jpg`}
+        srcset={srcset('jpg')}
+        sizes={sizes}
+        width={portrait.width}
+        height={portrait.height}
+        alt={`Portrait de ${fullName}`}
+        fetchpriority="high"
+      />
+    </picture>
     <h1 class="hero__title" id="hero-title">
       <span class="hero__name display">{site.firstName}<br />{site.lastName}</span>
       <span class="hero__job serif">{site.job}</span>

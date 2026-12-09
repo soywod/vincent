@@ -14,17 +14,17 @@ export type ContactLink = {
   external?: boolean
 }
 
-export type Portrait = {
-  src: string
-  width: number
-  height: number
-}
-
 /**
- * Set once the photo exists, e.g.
- * { src: `${homePath}portrait.avif`, width: 1200, height: 1500 }.
+ * Photo of the hero, cropped to 4:5 and exported in public/ as
+ * {name}-{width}.avif and {name}-{width}.jpg for each width (see the
+ * README). Width and height give the ratio of the files.
  */
-const portrait: Portrait | null = null
+const portrait = {
+  name: 'portrait',
+  widths: [320, 480, 640, 960],
+  width: 960,
+  height: 1200,
+}
 
 const contact: ContactLink[] = [
   { label: 'Téléphone', value: '[06 00 00 00 00]', href: 'tel:+33000000000' },
@@ -52,7 +52,7 @@ export const site = {
     'bras droit',
     ' de votre business.',
   ] as const,
-  portrait: portrait as Portrait | null,
+  portrait,
   contact,
   legal: {
     siret: '[000 000 000 00000]',

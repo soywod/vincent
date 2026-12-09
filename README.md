@@ -30,7 +30,7 @@ SITE_URL=https://exemple.fr nix develop --command npm run build
 Les vidéos sont hébergées, encodées et diffusées par la bibliothèque Bunny Stream de Vincent (id 836794, zone vz-80112ad7-908.b-cdn.net) : miniature, aperçu et vidéo complète viennent tous de Bunny, rien n'est dans le dépôt. À chaque build, src/works.ts liste la bibliothèque par l'API.
 
 - Ajouter, retirer ou renommer : le faire dans la bibliothèque Bunny, rien d'autre. Le titre affiché est celui de Bunny, sans l'extension que l'envoi peut laisser (`Trailer podcast.mp4` donne « Trailer podcast »). Le site se met à jour au déploiement suivant : au plus une heure, ou tout de suite avec « Run workflow » dans l'onglet Actions de GitHub.
-- Ordre : de la plus récemment envoyée à la plus ancienne. Les vidéos verticales (plus hautes que larges) vont dans « Format réel », un carrousel qui défile tout seul quand elles débordent de la largeur ; les autres vont dans la grille « Format réseau ».
+- Ordre : de la plus récemment envoyée à la plus ancienne. Les vidéos verticales (plus hautes que larges) vont dans « Format 9:16 », un carrousel qui défile tout seul quand elles débordent de la largeur ; les autres vont dans la grille « Format 16:9 ».
 - Une vidéo n'apparaît qu'une fois l'encodage fini, et seulement si elle a ses fichiers MP4 : le site lit le plus petit à partir de 360p en aperçu et le plus grand jusqu'à 1080p pour les visiteurs sans JavaScript. Avec JavaScript, la vidéo complète s'ouvre dans le lecteur de Bunny, qui adapte la qualité au débit. Le build signale celles qu'il laisse de côté.
 
 Réglages de la bibliothèque dont le site dépend :
@@ -48,7 +48,18 @@ La clé API en lecture seule de la bibliothèque est lue dans `BUNNY_STREAM_API_
 
 Textes, coordonnées et mentions légales sont dans src/content.ts. Les valeurs entre [crochets] sont des emplacements en attente du contenu réel : le build affiche la liste de celles qui restent.
 
-Pour le portrait, déposer la photo dans public/ et renseigner `portrait` dans src/content.ts.
+Le portrait du hero est recadré en 4:5 et décliné dans public/ en AVIF et JPEG, en 320, 480, 640 et 960 px de large (`portrait` dans src/content.ts). Pour changer de photo, depuis l'original (le décalage `+0+120` place le cadre, à ajuster) :
+
+```sh
+nix shell --inputs-from . nixpkgs#imagemagick --command sh -c '
+  magick photo.jpg -auto-orient -crop 4299x5374+0+120 +repage -colorspace sRGB -strip master.png
+  for w in 320 480 640 960; do
+    magick master.png -resize ${w}x -strip -quality 55 public/portrait-$w.avif
+    magick master.png -resize ${w}x -strip -sampling-factor 4:2:0 -interlace JPEG -quality 80 public/portrait-$w.jpg
+  done'
+```
+
+`-strip` retire les métadonnées de l'appareil (EXIF, position).
 
 ## Organisation
 

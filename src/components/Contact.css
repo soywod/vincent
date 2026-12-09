@@ -5,7 +5,8 @@
 }
 
 .contact__title {
-  font-size: clamp(3.5rem, 10vw, 9.25rem);
+  font-size: clamp(3rem, 8.5vw, 8rem);
+  font-weight: 600;
   line-height: 0.9;
 
   & .serif {

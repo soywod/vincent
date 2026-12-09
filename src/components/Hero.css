@@ -13,6 +13,11 @@
   gap: clamp(24px, 4vw, 56px);
 }
 
+/* The image itself is the flex item. */
+.hero__identity picture {
+  display: contents;
+}
+
 .hero__portrait {
   flex: none;
   width: clamp(160px, 18vw, 260px);
@@ -24,23 +29,6 @@
   animation: rise 0.9s var(--ease) both;
 }
 
-.hero__portrait--empty {
-  position: relative;
-  background: radial-gradient(
-    ellipse at 50% 35%,
-    #2a2622 0%,
-    var(--surface) 70%
-  );
-
-  & span {
-    position: absolute;
-    inset: auto 14px 12px;
-    color: var(--faint);
-    font-size: 0.6875rem;
-    line-height: 1.4;
-  }
-}
-
 .hero__title {
   display: flex;
   flex-direction: column;
@@ -49,7 +37,8 @@
 }
 
 .hero__name {
-  font-size: clamp(3.5rem, 8vw, 7.5rem);
+  font-size: clamp(3rem, 7vw, 6.5rem);
+  font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 0.84;
   animation: rise 0.9s var(--ease) 0.12s both;
@@ -97,7 +86,7 @@
   }
 
   .hero__name {
-    font-size: 17vw;
+    font-size: 15vw;
   }
 }
 
