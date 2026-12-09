@@ -27,16 +27,20 @@ const portrait = {
 }
 
 const contact: ContactLink[] = [
-  { label: 'Téléphone', value: '[06 00 00 00 00]', href: 'tel:+33000000000' },
+  {
+    label: 'Téléphone',
+    value: '+33 7 60 69 78 14',
+    href: 'tel:+33760697814',
+  },
   {
     label: 'Email',
-    value: '[contact@domaine.fr]',
-    href: 'mailto:contact@exemple.fr',
+    value: 'vincent.douin@icloud.com',
+    href: 'mailto:vincent.douin@icloud.com',
   },
   {
     label: 'Instagram',
-    value: '[@compte]',
-    href: 'https://www.instagram.com/',
+    value: '@vince_files',
+    href: 'https://www.instagram.com/vince_files/',
     external: true,
   },
 ]
@@ -46,12 +50,16 @@ export const site = {
   lastName: 'Douin',
   job: 'Monteur vidéo & motion designer',
   title: 'Vincent Douin · Monteur vidéo & motion designer',
-  /** Lead, emphasised words, rest of the sentence. */
+  /** Plain and emphasised parts in turn: odd indexes are emphasised. */
   tagline: [
-    "Fort de 10 ans d'expérience dans la vente, je serai le ",
-    'bras droit',
-    ' de votre business.',
-  ] as const,
+    'Nous travaillerons vos ',
+    'visuels',
+    ' avec pour ',
+    'objectif',
+    ' de vous apporter les meilleurs ',
+    'résultats',
+    '.',
+  ],
   portrait,
   contact,
   legal: {

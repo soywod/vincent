@@ -40,7 +40,7 @@ test('home page is rendered with its content', async () => {
 
   assert.match(html, /<html lang="fr">/)
   assert.match(html, /<h1[^>]*>.*Vincent.*Douin.*<\/h1>/s)
-  assert.match(html, /je serai le <strong[^>]*>bras droit<\/strong> de votre/)
+  assert.match(html, /vos <strong[^>]*>visuels<\/strong> avec pour/)
   assert.match(html, /Me contacter/)
 })
 
