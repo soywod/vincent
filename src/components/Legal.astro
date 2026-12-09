@@ -16,10 +16,8 @@ const phone = site.contact.find((link) => link.href.startsWith('tel:'))
   <section>
     <h2>Éditeur du site</h2>
     <p>
-      {fullName}, entrepreneur individuel (EI)
+      {fullName}
       {site.legal.siret && <><br />SIRET : {site.legal.siret}</>}
-      <br />
-      Adresse : {site.legal.address}
       {email && <><br />Email : {email.value}</>}
       {phone && <><br />Téléphone : {phone.value}</>}
     </p>

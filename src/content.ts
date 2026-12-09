@@ -65,8 +65,7 @@ export const site = {
   legal: {
     /** Shown in the footer and the legal page once set. */
     siret: null as string | null,
-    address: '[Adresse professionnelle]',
-    host: '[Hébergeur : raison sociale, adresse, téléphone]',
+    host: 'GitHub Pages, service de GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.',
   },
 }
 
