@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro'
-import { llmsTxt, origin } from '../seo'
+import { llmsTxt } from '../seo'
 
-export const GET: APIRoute = ({ site }) =>
-  new Response(llmsTxt(origin(site)), {
+export const GET: APIRoute = () =>
+  new Response(llmsTxt(), {
     headers: { 'content-type': 'text/plain; charset=utf-8' },
   })

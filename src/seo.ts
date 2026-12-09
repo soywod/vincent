@@ -41,7 +41,7 @@ export function personJsonLd(siteUrl?: string): string {
  * still carrying placeholder texts are left out, and so are the sections
  * they would have filled.
  */
-export function llmsTxt(siteUrl?: string): string {
+export function llmsTxt(): string {
   const section = (heading: string, items: string[]) =>
     items.length > 0 ? ['', `## ${heading}`, '', ...items] : []
 
