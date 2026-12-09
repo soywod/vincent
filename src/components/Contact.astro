@@ -7,7 +7,7 @@ import './Contact.css'
   /*
    * Closing call to action. The contact details unfold from a native
    * <details>: they work without scripting and stay in the markup for
-   * crawlers.
+   * crawlers. src/scripts/contact.ts animates the unfolding.
    */
 }
 <section class="contact" id="contact" aria-labelledby="contact-title">
@@ -65,3 +65,7 @@ import './Contact.css'
     </ul>
   </details>
 </section>
+
+<script>
+  import '../scripts/contact'
+</script>
