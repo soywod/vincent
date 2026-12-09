@@ -7,8 +7,9 @@
 // from right to left in a loop, paused while the carousel or its arrows
 // are hovered, while a card is focused and while the player is open.
 // The arrows move it by one card, and it follows a finger (or a mouse)
-// dragged across it. The copies are hidden from assistive technologies
-// and from keyboard navigation.
+// dragged across it, then glides on and slows down once released. The
+// copies are hidden from assistive technologies and from keyboard
+// navigation.
 //
 // With reduced motion nothing moves by itself: the arrows scroll the
 // plain row by one card, and swipes are the browser's own.
@@ -28,6 +29,11 @@ const arrows = [
 const SPEED = 40
 /** Auto-scroll waits this long after an arrow or a swipe. */
 const IDLE = 3000
+/**
+ * How long a swipe glides on after release: the time constant of its
+ * slowdown, in ms. Lower stops sooner.
+ */
+const GLIDE = 250
 
 if (carousel && track) {
   const cards = [...track.children] as HTMLElement[]
@@ -81,6 +87,10 @@ function loop(
   let idleUntil = 0
   let glide: { from: number; to: number; start: number } | null = null
   let drag: { x: number; offset: number; moved: boolean } | null = null
+  // Recent pointer positions of a drag, to measure its speed on release.
+  let samples: { time: number; offset: number }[] = []
+  /** Speed left by a swipe, in px per ms, fading out. */
+  let momentum = 0
   let visible = false
   let last = 0
 
@@ -99,6 +109,13 @@ function loop(
       const eased = 1 - (1 - progress) ** 3
       offset = glide.from + (glide.to - glide.from) * eased
       if (progress === 1) glide = null
+    } else if (momentum) {
+      offset += momentum * elapsed
+      momentum *= Math.exp(-elapsed / GLIDE)
+      if (Math.abs(momentum) < 0.02) {
+        momentum = 0
+        idleUntil = now + IDLE
+      }
     } else if (
       !drag &&
       !hovered &&
@@ -150,7 +167,9 @@ function loop(
   carousel.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return
     glide = null
+    momentum = 0
     drag = { x: event.clientX, offset, moved: false }
+    samples = []
   })
   carousel.addEventListener('pointermove', (event) => {
     if (!drag) return
@@ -160,10 +179,27 @@ function loop(
       carousel.setPointerCapture(event.pointerId)
       carousel.dataset.dragging = ''
     }
-    if (drag.moved) offset = drag.offset + dx
+    if (!drag.moved) return
+    offset = drag.offset + dx
+    const time = performance.now()
+    samples = [
+      ...samples.filter((sample) => time - sample.time < 100),
+      { time, offset },
+    ]
   })
   const release = () => {
-    if (drag?.moved) idleUntil = performance.now() + IDLE
+    if (drag?.moved) {
+      idleUntil = performance.now() + IDLE
+      // Carries on at the speed of the last 100 ms, then slows down.
+      const [first] = samples
+      const time = performance.now()
+      if (first && time - first.time > 0 && time - first.time < 150) {
+        const speed = (offset - first.offset) / (time - first.time)
+        if (Math.abs(speed) > 0.1) {
+          momentum = Math.max(-4, Math.min(4, speed))
+        }
+      }
+    }
     delete carousel.dataset.dragging
     // Kept until the click that ends a drag has been swallowed.
     setTimeout(() => (drag = null))

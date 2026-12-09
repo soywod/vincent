@@ -74,6 +74,19 @@
 .reels {
   overflow-x: auto;
   scrollbar-width: thin;
+  /* Swipes must not select titles and posters, nor drag them out. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+
+  & img,
+  & a {
+    -webkit-user-drag: none;
+  }
+
+  &[data-dragging] {
+    cursor: grabbing;
+  }
 
   /* Cards fade in and out at the edges while they travel. Horizontal
      moves are swipes, vertical ones scroll the page. */
@@ -100,9 +113,8 @@
     margin-right: clamp(16px, 2vw, 24px);
   }
 
-  /* No text selection or card opening while dragged. */
+  /* No hover preview or card opening while dragged. */
   [data-dragging] > & {
-    user-select: none;
     pointer-events: none;
   }
 }
