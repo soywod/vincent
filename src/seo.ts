@@ -51,11 +51,7 @@ export function llmsTxt(siteUrl?: string): string {
     `> ${site.job}. ${tagline}`,
     ...section(
       'Créations',
-      works.map((work) => {
-        // Already absolute when the videos are served from a bucket.
-        const url = siteUrl ? new URL(work.full, siteUrl).href : work.full
-        return `- [${work.title}](${url})`
-      }),
+      works.map((work) => `- [${work.title}](${work.full})`),
     ),
     ...section(
       'Contact',

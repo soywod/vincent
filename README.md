@@ -6,18 +6,18 @@ Astro, TypeScript, CSS natif (pas de framework CSS ni de framework d'interface).
 
 ## Démarrer
 
-Tout passe par le flake Nix, qui fournit Node et ffmpeg, et coupe la télémétrie d'Astro :
+Tout passe par le flake Nix, qui fournit Node et coupe la télémétrie d'Astro :
 
 ```sh
 nix develop --command npm install
 nix develop --command npm run dev      # serveur de développement
 nix develop --command npm run check    # vérification des types
 nix develop --command npm run build    # check + site statique dans dist/
-nix develop --command npm test         # vérifie le contenu de dist/
+nix develop --command npm test         # tests de src/bunny.ts et de dist/
 nix develop --command npm run preview  # sert dist/ en local
 ```
 
-`nix build` produit le même site dans result/, hors ligne, à partir de package-lock.json.
+`nix build` produit le site dans result/, hors ligne, à partir de package-lock.json, mais sans les vidéos (section suivante).
 
 Pour un build de production, donner l'adresse publique du site, sans quoi les liens canoniques et le sitemap ne sont pas écrits. Si elle contient un chemin (`https://soywod.github.io/vincent`), tous les liens du site le prennent en préfixe :
 
@@ -25,46 +25,24 @@ Pour un build de production, donner l'adresse publique du site, sans quoi les li
 SITE_URL=https://exemple.fr nix develop --command npm run build
 ```
 
-## Ajouter ou remplacer des vidéos
+## Vidéos (Bunny Stream)
 
-1. Mettre les fichiers sources (`.mp4`, `.mov`, `.m4v`) dans un dossier, hors du dépôt. Le nom du fichier, sans son extension, est le titre affiché sur le site (`Trailer podcast.mp4` donne « Trailer podcast »).
-2. Lancer l'encodage :
+Les vidéos sont hébergées, encodées et diffusées par la bibliothèque Bunny Stream de Vincent (id 836794, zone vz-80112ad7-908.b-cdn.net) : miniature, aperçu et vidéo complète viennent tous de Bunny, rien n'est dans le dépôt. À chaque build, src/works.ts liste la bibliothèque par l'API.
 
-   ```sh
-   nix develop --command npm run encode -- /chemin/vers/le/dossier
-   ```
+- Ajouter, retirer ou renommer : le faire dans la bibliothèque Bunny, rien d'autre. Le titre affiché est celui de Bunny, sans l'extension que l'envoi peut laisser (`Trailer podcast.mp4` donne « Trailer podcast »). Le site se met à jour au déploiement suivant : au plus une heure, ou tout de suite avec « Run workflow » dans l'onglet Actions de GitHub.
+- Ordre : de la plus récemment envoyée à la plus ancienne. Les vidéos verticales (plus hautes que larges) vont dans « Format réel », un carrousel qui défile tout seul quand elles débordent de la largeur ; les autres vont dans la grille « Format réseau ».
+- Une vidéo n'apparaît qu'une fois l'encodage fini, et seulement si elle a ses fichiers MP4 : le site lit le plus petit à partir de 360p en aperçu et le plus grand jusqu'à 1080p en vidéo complète. Le build signale celles qu'il laisse de côté.
 
-   Pour chaque vidéo, le script écrit dans public/media/ une miniature (AVIF et JPEG), un aperçu muet de 6 secondes en 720p et la vidéo complète, puis régénère src/data/media.json. Les fichiers déjà à jour ne sont pas refaits.
-3. Déposer les vidéos complètes dans le bucket (section suivante).
+Réglages de la bibliothèque dont le site dépend :
 
-Les vidéos sont classées de la plus récente à la plus ancienne, d'après la date inscrite dans le fichier par la caméra ou le logiciel de montage (à défaut, sa date de modification). Les vidéos verticales (plus hautes que larges) vont dans « Format réel », un carrousel qui défile tout seul quand elles débordent de la largeur ; les autres vont dans la grille « Format réseau ».
+- Encoding > « Enable MP4 Fallback » activé. Il ne vaut que pour les vidéos envoyées après : les autres sont à réencoder (ou à renvoyer).
+- Security : ne pas activer « Block Direct URL File Access » ni l'authentification par jeton, qui bloqueraient miniatures et vidéos. Si une liste de domaines autorisés est remplie, y mettre `soywod.github.io` (puis le domaine du site).
 
-Par défaut la vidéo complète n'est pas recompressée : si elle est déjà lisible par un navigateur (H.264 4:2:0, audio AAC), elle est seulement réorganisée pour démarrer sans attendre la fin du téléchargement. Pour des fichiers plus légers, `FULL_CRF=20` force une recompression en 1080p :
-
-```sh
-FULL_CRF=20 nix develop --command npm run encode -- /chemin/vers/le/dossier
-```
-
-Les vidéos complètes (public/media/\*/full.mp4) sont ignorées par Git : trop lourdes pour un dépôt, elles se régénèrent depuis les sources.
-
-## Vidéos complètes sur un bucket (Cloudflare R2)
-
-En production, les vidéos complètes ne sont pas servies par le site mais par un bucket public. Les miniatures et les aperçus, eux, restent dans le dépôt et sur le site.
-
-1. Déposer chaque vidéo complète à la racine du bucket, sous le nom inscrit en `remote` dans src/data/media.json. Pour un fichier déjà prêt pour le web (MP4 H.264/AAC qui démarre sans attendre la fin du téléchargement), c'est le fichier source lui-même, sans le renommer. Sinon, le script d'encodage indique quel fichier déposer et sous quel nom.
-2. Donner l'adresse publique du bucket au build :
-
-   ```sh
-   PUBLIC_MEDIA_URL=https://media.exemple.fr SITE_URL=https://exemple.fr nix develop --command npm run build
-   ```
-
-   Sur GitHub Pages, les deux variables sont dans .github/workflows/pages.yml. En local, elles peuvent aussi aller dans un fichier .env (ignoré par Git).
-
-Avec `PUBLIC_MEDIA_URL`, les liens pointent vers le bucket et les copies locales des vidéos complètes sont retirées de dist/. Sans elle, le site lit les vidéos chez lui, ce qui convient au développement.
+La clé API en lecture seule de la bibliothèque est lue dans `BUNNY_STREAM_API_KEY` : en local dans .env (ignoré par Git), sur GitHub dans le secret du même nom (Settings > Secrets and variables > Actions). Sans elle, le build local passe et le site n'a pas de vidéos ; le déploiement, lui, refuse de tourner.
 
 ## Mise en ligne (GitHub Pages)
 
-À chaque push sur `master`, .github/workflows/pages.yml construit le site, lance les tests et le publie sur https://soywod.github.io/vincent/. Il suffit que GitHub Pages soit réglé sur « GitHub Actions » (Settings > Pages > Source).
+À chaque push sur `master`, toutes les heures (pour prendre les nouvelles vidéos) et à la demande, .github/workflows/pages.yml construit le site, lance les tests et le publie sur https://soywod.github.io/vincent/. Il suffit que GitHub Pages soit réglé sur « GitHub Actions » (Settings > Pages > Source) et que le secret `BUNNY_STREAM_API_KEY` existe. GitHub suspend les tâches planifiées d'un dépôt public resté 60 jours sans activité : les réactiver alors dans l'onglet Actions.
 
 ## Contenu
 
@@ -81,9 +59,10 @@ Pour le portrait, déposer la photo dans public/ et renseigner `portrait` dans s
 - src/scripts/ : le JavaScript du navigateur (reveal.ts, carousel.ts, previews.ts, player.ts).
 - src/styles/ : couleurs, polices, styles communs, apparition au scroll, grille de fond.
 - src/content.ts : identité, accroche, coordonnées, mentions légales.
-- src/works.ts : liste des vidéos (media.json), tri par date, séparation réels et paysages, adresse des vidéos complètes.
+- src/bunny.ts : lecture de la bibliothèque Bunny Stream, choix des fichiers, tri par date.
+- src/works.ts : bibliothèque et clé, séparation réels et paysages.
 - src/seo.ts : JSON-LD, llms.txt, robots.txt.
-- scripts/encode-videos.sh : fabrique miniatures, aperçus et vidéos web.
+- scripts/bunny.test.mjs : contrôles de src/bunny.ts, sans réseau.
 - scripts/dist.test.mjs : contrôles sur le site construit.
 
 ## Comportement des aperçus

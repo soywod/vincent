@@ -14,11 +14,11 @@ const { work, index = 0, reveal = true } = Astro.props
 
 {
   /*
-   * Thumbnail of one video. The poster is a plain image; the muted
-   * preview has no source until src/scripts/previews.ts activates the
-   * card, so nothing is downloaded before an interaction. The link
-   * leads to the full video, which src/scripts/player.ts opens in the
-   * dialog instead.
+   * Thumbnail of one video, everything served by Bunny Stream. The
+   * poster is a plain image; the muted preview (lowest MP4 rendition)
+   * has no source until src/scripts/previews.ts activates the card, so
+   * no video is downloaded before an interaction. The link leads to the
+   * full video, which src/scripts/player.ts opens in the dialog instead.
    */
 }
 <a
@@ -27,21 +27,18 @@ const { work, index = 0, reveal = true } = Astro.props
   style={reveal ? `--reveal-delay: ${(index % 3) * 90}ms` : undefined}
   data-title={work.title}
   data-ratio={work.width / work.height}
-  data-poster={work.posterJpg}
+  data-poster={work.poster}
 >
   <div class="work__frame">
-    <picture>
-      <source srcset={work.posterAvif} type="image/avif" />
-      <img
-        class="work__poster"
-        src={work.posterJpg}
-        alt=""
-        width={work.width}
-        height={work.height}
-        loading="lazy"
-        decoding="async"
-      />
-    </picture>
+    <img
+      class="work__poster"
+      src={work.poster}
+      alt=""
+      width={work.width}
+      height={work.height}
+      loading="lazy"
+      decoding="async"
+    />
     <video
       class="work__video"
       data-src={work.preview}

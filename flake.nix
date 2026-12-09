@@ -18,13 +18,12 @@
       forEachSystem = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
     in
     {
-      # Node for the site, ffmpeg for scripts/encode-videos.sh. The Astro
-      # CLI reports usage statistics unless told not to.
+      # Node for the site. The Astro CLI reports usage statistics unless
+      # told not to.
       devShells = forEachSystem (pkgs: {
         default = pkgs.mkShell {
           packages = [
             pkgs.nodejs_24
-            pkgs.ffmpeg
           ];
 
           env.ASTRO_TELEMETRY_DISABLED = "1";
@@ -33,7 +32,9 @@
 
       # Static site, built offline from package-lock.json: every npm
       # dependency becomes a Nix fetch pinned by the lock's integrity
-      # hashes, so there is no separate hash to maintain here.
+      # hashes, so there is no separate hash to maintain here. The sandbox
+      # has no network to list the Bunny Stream library: this build has no
+      # videos (see src/works.ts).
       packages = forEachSystem (pkgs: {
         default = pkgs.buildNpmPackage {
           pname = "vincent-portfolio";

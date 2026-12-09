@@ -17,20 +17,23 @@ const base = new URL(
 ).pathname.replace(/\/*$/, '/')
 const inDist = (href) => join(dist, href.slice(base.length))
 
-// Attribute values as Astro writes them, and as a regular expression.
-const entities = { '&': 'amp', '<': 'lt', '>': 'gt', "'": '#39', '"': 'quot' }
-const escapeHtml = (text) =>
-  text.replace(/[&<>'"]/g, (char) => `&${entities[char]};`)
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const cardOf = (title) =>
-  new RegExp(
-    `<a [^>]*href="([^"]+)"[^>]*data-title="${escapeRegExp(escapeHtml(title))}"`,
-  )
+// A file of a Bunny Stream video: pull zone, then the video id.
+const bunnyFile = /^https:\/\/[\w-]+\.b-cdn\.net\/([0-9a-f-]{36})\//
+
+/** The video cards of a page, as rendered (before the carousel clones). */
+const cardsOf = (html) =>
+  [...html.matchAll(/<a [^>]*class="work\b.*?<\/a>/gs)].map(([card]) => {
+    const attribute = (pattern) => card.match(pattern)?.[1] ?? ''
+    return {
+      title: attribute(/data-title="([^"]*)"/),
+      href: attribute(/href="([^"]*)"/),
+      ratio: Number(attribute(/data-ratio="([^"]*)"/)),
+      poster: attribute(/<img[^>]*src="([^"]*)"/),
+      preview: attribute(/data-src="([^"]*)"/),
+    }
+  })
 
 const read = (path) => readFile(join(dist, path), 'utf8')
-const media = JSON.parse(
-  await readFile(join(root, 'src/data/media.json'), 'utf8'),
-)
 
 test('home page is rendered with its content', async () => {
   const html = await read('index.html')
@@ -73,43 +76,30 @@ test('contact details are in the markup, not behind scripting', async () => {
   assert.match(html, /href="mailto:[^"]+"/)
 })
 
-test('every video is linked and its assets exist', async () => {
-  const html = await read('index.html')
+test('every video is served by Bunny Stream', async () => {
+  const cards = cardsOf(await read('index.html'))
 
-  for (const { slug, title, remote } of media) {
-    const card = html.match(cardOf(title))
-    assert.ok(card, `${title} is not linked from the home page`)
-    const [, href] = card
+  // Without the key the site is built without videos (src/works.ts).
+  if (process.env.BUNNY_STREAM_API_KEY) {
+    assert.ok(cards.length > 0, 'no video on the home page')
+  }
 
-    for (const file of ['poster.avif', 'poster.jpg', 'preview.mp4']) {
-      await access(join(dist, 'media', slug, file))
-    }
-
-    // The full video is either shipped with the site, or served from a
-    // bucket (PUBLIC_MEDIA_URL) and then absent from the build.
-    const local = join(dist, 'media', slug, 'full.mp4')
-    if (href === `${base}media/${slug}/full.mp4`) {
-      await access(local)
-    } else {
-      const expected = `/${encodeURIComponent(remote)}`
-      assert.match(href, /^https:\/\//, `${title} has an unexpected address`)
-      assert.ok(href.endsWith(expected), `${title} links to ${href}`)
-      await assert.rejects(access(local), `${title} is also shipped in dist/`)
+  for (const { title, href, poster, preview } of cards) {
+    const [, video] = href.match(bunnyFile) ?? []
+    assert.ok(video, `${title} links to ${href}`)
+    assert.match(href, /\/play_\d+p\.mp4$/, `${title} links to ${href}`)
+    assert.match(preview, /\/play_\d+p\.mp4$/, `${title} previews ${preview}`)
+    for (const url of [poster, preview]) {
+      assert.equal(url.match(bunnyFile)?.[1], video, `${title} uses ${url}`)
     }
   }
 })
 
-test('videos are listed most recent first, reels apart', async () => {
-  const html = await read('index.html')
-  const titles = [...html.matchAll(/data-title="([^"]+)"/g)].map(([, t]) => t)
-  const byDate = media.toSorted((a, b) => b.date.localeCompare(a.date))
-  const reels = byDate.filter((entry) => entry.height > entry.width)
-  const landscapes = byDate.filter((entry) => entry.height <= entry.width)
+test('reels are listed before landscape videos', async () => {
+  const ratios = cardsOf(await read('index.html')).map((card) => card.ratio)
+  const reels = ratios.filter((ratio) => ratio < 1)
 
-  assert.deepEqual(
-    titles,
-    [...reels, ...landscapes].map(({ title }) => escapeHtml(title)),
-  )
+  assert.deepEqual(ratios.slice(0, reels.length), reels)
 })
 
 test('no video is requested before interaction', async () => {

@@ -1,9 +1,9 @@
 interface ImportMetaEnv {
   /**
-   * Public address of the bucket holding the full videos, without a
-   * trailing slash. See src/works.ts.
+   * Read-only API key of the Bunny Stream library, read at build time
+   * only. See src/works.ts.
    */
-  readonly PUBLIC_MEDIA_URL?: string
+  readonly BUNNY_STREAM_API_KEY?: string
 }
 
 interface ImportMeta {

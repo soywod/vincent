@@ -8,8 +8,7 @@
     "check": "astro check",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "test": "node --test \"scripts/*.test.mjs\"",
-    "encode": "sh scripts/encode-videos.sh"
+    "test": "node --test \"scripts/*.test.mjs\""
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.5",
