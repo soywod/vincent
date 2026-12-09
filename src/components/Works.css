@@ -63,18 +63,23 @@
 
 /*
  * Reels carousel. A row that scrolls sideways; once
- * src/scripts/carousel.ts has repeated the cards (`data-loop`), the
- * track slides by one copy of them in a loop, paused while a card is
- * hovered or focused and while the player is open.
+ * src/scripts/carousel.ts has repeated the cards (`data-loop`), it moves
+ * the track itself, and shows the arrows when the cards overflow.
  */
+
+.reels-wrap {
+  position: relative;
+}
 
 .reels {
   overflow-x: auto;
   scrollbar-width: thin;
 
-  /* Cards fade in and out at the edges while they travel. */
+  /* Cards fade in and out at the edges while they travel. Horizontal
+     moves are swipes, vertical ones scroll the page. */
   &[data-loop] {
     overflow: hidden;
+    touch-action: pan-y;
     mask-image: linear-gradient(
       90deg,
       transparent,
@@ -95,22 +100,45 @@
     margin-right: clamp(16px, 2vw, 24px);
   }
 
-  [data-loop] > & {
-    animation: reels-loop var(--duration, 30s) linear infinite;
-  }
-
-  .reels:hover > &,
-  .reels:focus-within > &,
-  :root:has(dialog[open]) & {
-    animation-play-state: paused;
+  /* No text selection or card opening while dragged. */
+  [data-dragging] > & {
+    user-select: none;
+    pointer-events: none;
   }
 }
 
-/* Cards travel from left to right. */
-@keyframes reels-loop {
-  from {
-    translate: calc(-100% / var(--copies, 2)) 0;
+/* Over the faded edges, vertically centred on the cards. */
+.reels__arrow {
+  position: absolute;
+  top: calc(50% - 30px);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: rgb(12 12 13 / 0.7);
+  color: var(--text);
+  cursor: pointer;
+  place-items: center;
+  translate: 0 -50%;
+  backdrop-filter: blur(6px);
+
+  &:hover {
+    color: var(--accent);
   }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.reels__arrow--prev {
+  left: 0;
+}
+
+.reels__arrow--next {
+  right: 0;
 }
 
 .works__grid {
@@ -250,10 +278,6 @@
 @media (prefers-reduced-motion: reduce) {
   .works__hint {
     display: none;
-  }
-
-  .reels__track {
-    animation: none;
   }
 
   .work__poster {

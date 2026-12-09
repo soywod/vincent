@@ -40,11 +40,42 @@ import './VideoDialog.css'
             <h3 class="works__subtitle reveal" id="reels-title">
               Format 9:16
             </h3>
-            {/* Scrolls by itself once src/scripts/carousel.ts runs. */}
-            <div class="reels reveal">
-              <div class="reels__track">
-                {reels.map((work) => <WorkCard work={work} reveal={false} />)}
+            {/*
+              * Scrolls by itself once src/scripts/carousel.ts runs, which
+              * also shows the arrows and handles swipes.
+              */}
+            <div class="reels-wrap reveal">
+              <div class="reels">
+                <div class="reels__track">
+                  {reels.map((work) => <WorkCard work={work} reveal={false} />)}
+                </div>
               </div>
+              {[
+                ['prev', 'Réels précédents', 'm15 6-6 6 6 6'],
+                ['next', 'Réels suivants', 'm9 6 6 6-6 6'],
+              ].map(([direction, label, path]) => (
+                <button
+                  class={`reels__arrow reels__arrow--${direction}`}
+                  type="button"
+                  aria-label={label}
+                  data-direction={direction}
+                  hidden
+                >
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d={path} />
+                  </svg>
+                </button>
+              ))}
             </div>
           </section>
         )
