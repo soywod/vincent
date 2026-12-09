@@ -10,7 +10,7 @@ import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-norma
 import instrumentSerif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url'
 
 import Footer from '../components/Footer.astro'
-import { homePath } from '../content'
+import { fullName, homePath, site } from '../content'
 
 interface Props {
   title: string
@@ -22,6 +22,9 @@ interface Props {
 const { title, description, home = false } = Astro.props
 // The pathname already starts with the base (SITE_URL's path).
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href
+// Shown by link previews (messaging apps, social networks), which need
+// an absolute address: public/og.jpg, a 1200x630 capture of the hero.
+const image = Astro.site && new URL(`${homePath}og.jpg`, Astro.site).href
 ---
 
 <!doctype html>
@@ -34,6 +37,8 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href
     <meta name="theme-color" content="#0c0c0d" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href={`${homePath}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${homePath}favicon-32.png`} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={`${homePath}apple-touch-icon.png`} />
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={instrumentSerif} as="font" type="font/woff2" crossorigin />
     {canonical && <link rel="canonical" href={canonical} />}
@@ -42,6 +47,19 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:site_name" content={fullName} />
+    {
+      image && (
+        <>
+          <meta property="og:image" content={image} />
+          <meta property="og:image:type" content="image/jpeg" />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={`${fullName}, ${site.job}`} />
+        </>
+      )
+    }
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
     <slot name="head" />
     {
       /*

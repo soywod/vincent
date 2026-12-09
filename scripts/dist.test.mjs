@@ -59,6 +59,27 @@ test('home page head describes the page', async () => {
   assert.equal(data.name, 'Vincent Douin')
 })
 
+test('link previews get a title, a description and an image', async () => {
+  const html = await read('index.html')
+  const meta = (property) =>
+    html.match(new RegExp(`<meta (?:property|name)="${property}" content="([^"]*)"`))?.[1]
+
+  assert.ok(meta('og:title'))
+  assert.ok(meta('og:description'))
+  assert.ok(meta('twitter:card'))
+  for (const icon of ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png']) {
+    await access(join(dist, icon))
+  }
+
+  // Previews need absolute addresses, so only with SITE_URL.
+  if (process.env.SITE_URL) {
+    const image = meta('og:image')
+    assert.ok(image?.startsWith(process.env.SITE_URL), `og:image is ${image}`)
+    await access(inDist(new URL(image).pathname))
+    assert.equal(meta('twitter:card'), 'summary_large_image')
+  }
+})
+
 test('preloaded fonts exist', async () => {
   const html = await read('index.html')
   const preloads = [
