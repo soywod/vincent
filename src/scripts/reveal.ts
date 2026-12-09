@@ -13,7 +13,10 @@ if ('IntersectionObserver' in window) {
         observer.unobserve(entry.target)
       }
     },
-    { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+    // As soon as the top edge enters the viewport, however tall the
+    // element: the bottom margin makes up for the 28px it starts shifted
+    // down by (src/styles/base.css).
+    { threshold: 0, rootMargin: '0px 0px 28px 0px' },
   )
 
   for (const target of targets) observer.observe(target)
