@@ -12,7 +12,10 @@ const { home } = Astro.props
 
 <footer class="footer">
   <div class="footer__inner">
-    <p>© 2026 {fullName} · {site.job} · SIRET {site.legal.siret}</p>
+    <p>
+      © 2026 {fullName} · {site.job}
+      {site.legal.siret && <> · SIRET {site.legal.siret}</>}
+    </p>
     <nav class="footer__links" aria-label="Pied de page">
       {home ? <a href={legalPath}>Mentions légales</a> : <a href={homePath}>Accueil</a>}
       <a href="#top">Haut de page ↑</a>

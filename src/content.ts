@@ -55,7 +55,8 @@ export const site = {
   portrait,
   contact,
   legal: {
-    siret: '[000 000 000 00000]',
+    /** Shown in the footer and the legal page once set. */
+    siret: null as string | null,
     address: '[Adresse professionnelle]',
     host: '[Hébergeur : raison sociale, adresse, téléphone]',
   },

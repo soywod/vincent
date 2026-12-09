@@ -132,7 +132,7 @@ test('legal page is rendered with its own title', async () => {
 
   assert.match(html, /<title>Mentions légales · Vincent Douin<\/title>/)
   assert.match(html, /<h1[^>]*>.*Mentions.*légales.*<\/h1>/s)
-  assert.match(html, /SIRET/)
+  assert.match(html, /entrepreneur individuel/)
   assert.doesNotMatch(html, /application\/ld\+json/)
 })
 
