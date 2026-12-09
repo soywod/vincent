@@ -120,7 +120,7 @@ test('the page ships a few kilobytes of script, no framework runtime', async () 
   )) {
     if (attributes.includes('application/ld+json')) continue
     const [, src] = attributes.match(/\ssrc="([^"]+)"/) ?? []
-    bytes += src ? (await read(src)).length : body.length
+    bytes += src ? (await readFile(inDist(src), 'utf8')).length : body.length
   }
 
   assert.ok(bytes > 0, 'no script found: previews and reveals are missing')
