@@ -42,6 +42,8 @@ export type Work = {
   preview: string
   /** Highest MP4 rendition, Bunny caps them at 1080p. */
   full: string
+  /** Bunny player page (adaptive streaming), opened in the dialog. */
+  player: string
 }
 
 const FINISHED = 4
@@ -125,6 +127,7 @@ export function toWorks(videos: BunnyVideo[], library: Library): Work[] {
         poster: `${base}/${video.thumbnailFileName || 'thumbnail.jpg'}`,
         preview: `${base}/play_${preview}p.mp4`,
         full: `${base}/play_${full}p.mp4`,
+        player: `https://player.mediadelivery.net/embed/${library.id}/${video.guid}`,
       }
     })
     .toSorted(

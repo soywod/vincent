@@ -27,7 +27,7 @@ const { work, index = 0, reveal = true } = Astro.props
   style={reveal ? `--reveal-delay: ${(index % 3) * 90}ms` : undefined}
   data-title={work.title}
   data-ratio={work.width / work.height}
-  data-poster={work.poster}
+  data-player={work.player}
 >
   <div class="work__frame">
     <img

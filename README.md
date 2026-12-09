@@ -31,7 +31,7 @@ Les vidéos sont hébergées, encodées et diffusées par la bibliothèque Bunny
 
 - Ajouter, retirer ou renommer : le faire dans la bibliothèque Bunny, rien d'autre. Le titre affiché est celui de Bunny, sans l'extension que l'envoi peut laisser (`Trailer podcast.mp4` donne « Trailer podcast »). Le site se met à jour au déploiement suivant : au plus une heure, ou tout de suite avec « Run workflow » dans l'onglet Actions de GitHub.
 - Ordre : de la plus récemment envoyée à la plus ancienne. Les vidéos verticales (plus hautes que larges) vont dans « Format réel », un carrousel qui défile tout seul quand elles débordent de la largeur ; les autres vont dans la grille « Format réseau ».
-- Une vidéo n'apparaît qu'une fois l'encodage fini, et seulement si elle a ses fichiers MP4 : le site lit le plus petit à partir de 360p en aperçu et le plus grand jusqu'à 1080p en vidéo complète. Le build signale celles qu'il laisse de côté.
+- Une vidéo n'apparaît qu'une fois l'encodage fini, et seulement si elle a ses fichiers MP4 : le site lit le plus petit à partir de 360p en aperçu et le plus grand jusqu'à 1080p pour les visiteurs sans JavaScript. Avec JavaScript, la vidéo complète s'ouvre dans le lecteur de Bunny, qui adapte la qualité au débit. Le build signale celles qu'il laisse de côté.
 
 Réglages de la bibliothèque dont le site dépend :
 
@@ -70,6 +70,6 @@ Pour le portrait, déposer la photo dans public/ et renseigner `portrait` dans s
 - Souris : l'aperçu muet se lance au survol (ou au focus clavier) et s'arrête à la sortie.
 - Écran tactile : la vidéo qui passe au milieu de l'écran joue, une seule à la fois.
 - Carrousel des réels : il défile tout seul quand les réels débordent de la largeur, et s'arrête au survol, au focus et pendant la lecture. Sur écran tactile, ses aperçus ne se lancent pas tout seuls.
-- Un clic ou un appui ouvre la vidéo complète, avec le son, dans une fenêtre.
+- Un clic ou un appui ouvre la vidéo complète, avec le son, dans le lecteur de Bunny Stream, dans une fenêtre. Sans JavaScript, le lien mène au fichier MP4.
 - `prefers-reduced-motion` : aucun aperçu automatique, aucune animation.
 - Aucune vidéo n'est téléchargée avant la première interaction.
