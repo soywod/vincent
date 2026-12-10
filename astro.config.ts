@@ -59,6 +59,9 @@ export default defineConfig({
   // Whitespace between inline elements is meaningful in the templates
   // ("Mes <span>créations</span>"): only collapse it, never drop it.
   compressHTML: true,
+  // A few kilobytes of CSS in all: inlined, they no longer hold back the
+  // first paint by a round trip.
+  build: { inlineStylesheets: 'always' },
   integrations: [
     ...(site ? [sitemap()] : []),
     placeholderReport(),

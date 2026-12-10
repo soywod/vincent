@@ -28,7 +28,9 @@ const cardsOf = (html) =>
       title: attribute(/data-title="([^"]*)"/),
       href: attribute(/href="([^"]*)"/),
       ratio: Number(attribute(/data-ratio="([^"]*)"/)),
-      poster: attribute(/<img[^>]*src="([^"]*)"/),
+      poster: attribute(/<img[^>]*\ssrc="([^"]*)"/),
+      srcset: attribute(/<img[^>]*\ssrcset="([^"]*)"/),
+      dialogPoster: attribute(/data-poster="([^"]*)"/),
       preview: attribute(/data-src="([^"]*)"/),
     }
   })
@@ -105,14 +107,35 @@ test('every video is served by Bunny Stream', async () => {
     assert.ok(cards.length > 0, 'no video on the home page')
   }
 
-  for (const { title, href, poster, preview } of cards) {
+  for (const { title, href, preview } of cards) {
     const [, video] = href.match(bunnyFile) ?? []
     assert.ok(video, `${title} links to ${href}`)
     assert.match(href, /\/play_\d+p\.mp4$/, `${title} links to ${href}`)
     assert.match(preview, /\/play_\d+p\.mp4$/, `${title} previews ${preview}`)
-    for (const url of [poster, preview]) {
-      assert.equal(url.match(bunnyFile)?.[1], video, `${title} uses ${url}`)
+    assert.equal(preview.match(bunnyFile)?.[1], video, `${title} uses ${preview}`)
+  }
+})
+
+test('posters are resized copies served by the site', async () => {
+  const cards = cardsOf(await read('index.html'))
+
+  for (const { title, href, poster, srcset, dialogPoster } of cards) {
+    const [, video] = href.match(bunnyFile)
+    const candidates = srcset.split(', ').map((candidate) => {
+      const [url, width] = candidate.split(' ')
+      return { url, width: Number.parseInt(width, 10) }
+    })
+    const widths = candidates.map((candidate) => candidate.width)
+
+    assert.ok(candidates.length > 1, `${title} has srcset "${srcset}"`)
+    assert.deepEqual(widths, widths.toSorted((a, b) => a - b))
+    for (const { url, width } of candidates) {
+      assert.equal(url, `${base}posters/${video}-${width}.webp`)
+      await access(inDist(url))
     }
+    const urls = candidates.map((candidate) => candidate.url)
+    assert.ok(urls.includes(poster), `${title} shows ${poster}`)
+    assert.equal(dialogPoster, urls.at(-1), `${title} dialog shows ${dialogPoster}`)
   }
 })
 

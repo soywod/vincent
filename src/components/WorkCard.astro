@@ -1,21 +1,23 @@
 ---
+import { posterSizes, posterSrcset, posterUrl, posterWidths } from '../posters'
 import type { Work } from '../works'
 
 interface Props {
   work: Work
   /** Position in the grid, used to stagger the reveal. */
   index?: number
-  /** Revealed on scroll, like the grid (the carousel reveals as a whole). */
+  /** Revealed on scroll, like the grid (the carousel shows at once). */
   reveal?: boolean
 }
 
 const { work, index = 0, reveal = true } = Astro.props
+const widths = posterWidths(work)
 ---
 
 {
   /*
-   * Thumbnail of one video, everything served by Bunny Stream. The
-   * poster is a plain image; the muted preview (lowest MP4 rendition)
+   * Thumbnail of one video. The poster is the Bunny thumbnail resized at
+   * build time (src/posters.ts); the muted preview (lowest MP4 rendition)
    * has no source until src/scripts/previews.ts activates the card, so
    * no video is downloaded before an interaction. The link leads to the
    * full video, which src/scripts/player.ts opens in the dialog instead.
@@ -28,12 +30,14 @@ const { work, index = 0, reveal = true } = Astro.props
   data-title={work.title}
   data-ratio={work.width / work.height}
   data-player={work.player}
-  data-poster={work.poster}
+  data-poster={posterUrl(work, widths.at(-1)!)}
 >
   <div class="work__frame">
     <img
       class="work__poster"
-      src={work.poster}
+      src={posterUrl(work, widths[2]!)}
+      srcset={posterSrcset(work)}
+      sizes={posterSizes(work)}
       alt=""
       width={work.width}
       height={work.height}

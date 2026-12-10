@@ -42,9 +42,12 @@ import './VideoDialog.css'
             </h3>
             {/*
               * Scrolls by itself once src/scripts/carousel.ts runs, which
-              * also shows the arrows and handles swipes.
+              * also shows the arrows and handles swipes. It shows at
+              * once, without reveal or entrance animation: its posters are
+              * the largest paint of the first screen, and any animation
+              * delays it (Lighthouse LCP).
               */}
-            <div class="reels-wrap reveal">
+            <div class="reels-wrap">
               <div class="reels">
                 <div class="reels__track">
                   {reels.map((work) => <WorkCard work={work} reveal={false} />)}
