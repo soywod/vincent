@@ -9,8 +9,13 @@
   --faint: #8a8882;
   --accent: #c8a07a;
 
-  --font-sans: 'Archivo Variable', system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, serif;
+  /* Fallbacks scaled to the web fonts: src/styles/fallbacks.css. */
+  --font-sans:
+    'Archivo Variable', 'Archivo fallback', 'Archivo fallback Roboto',
+    system-ui, sans-serif;
+  --font-serif:
+    'Instrument Serif', 'Instrument Serif fallback',
+    'Instrument Serif fallback Noto', Georgia, serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
   --page: 1360px;

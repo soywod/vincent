@@ -1,0 +1,104 @@
+/*
+ * Fallback faces: until Archivo and Instrument Serif arrive, text is set
+ * in a system font scaled (size-adjust) to take the same width, so lines
+ * wrap the same way and nothing moves when the web fonts swap in
+ * (Lighthouse CLS). Local fonts only, nothing is downloaded.
+ *
+ * Arial and its metric clones (Liberation, Arimo) cover Windows, macOS,
+ * iOS and Linux, Chrome's own Linux package included; Roboto covers
+ * Android. Times (or Liberation Serif, Tinos) stands in for the italic,
+ * Noto Serif on Android. A family whose local fonts are all missing is
+ * skipped.
+ *
+ * Archivo is used at three widths (font-stretch 62%, 75% and 100%),
+ * which a system font cannot render: each width gets its own scale. The
+ * ratios are text widths measured in Chromium on 2026-12-10, web font
+ * over fallback, on the site's own words: capitals for 62% and 75%,
+ * sentences for 100% and for the italic.
+ */
+
+@font-face {
+  font-family: 'Archivo fallback';
+  font-stretch: 62%;
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold'), local('Arimo Bold'), local('Arimo-Bold');
+  size-adjust: 68%;
+}
+
+@font-face {
+  font-family: 'Archivo fallback';
+  font-stretch: 75%;
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold'), local('Arimo Bold'), local('Arimo-Bold');
+  size-adjust: 78%;
+}
+
+@font-face {
+  font-family: 'Archivo fallback';
+  font-stretch: 100%;
+  font-weight: 100 500;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'),
+    local('LiberationSans'), local('Arimo'), local('Arimo-Regular');
+  size-adjust: 98.7%;
+}
+
+@font-face {
+  font-family: 'Archivo fallback';
+  font-stretch: 100%;
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold'), local('Arimo Bold'), local('Arimo-Bold');
+  size-adjust: 98.9%;
+}
+
+@font-face {
+  font-family: 'Archivo fallback Roboto';
+  font-stretch: 62%;
+  font-weight: 600 900;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 73.5%;
+}
+
+@font-face {
+  font-family: 'Archivo fallback Roboto';
+  font-stretch: 75%;
+  font-weight: 600 900;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 84%;
+}
+
+@font-face {
+  font-family: 'Archivo fallback Roboto';
+  font-stretch: 100%;
+  font-weight: 100 500;
+  src: local('Roboto'), local('Roboto-Regular'), local('Roboto Regular');
+  size-adjust: 100.8%;
+}
+
+@font-face {
+  font-family: 'Archivo fallback Roboto';
+  font-stretch: 100%;
+  font-weight: 600 900;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 105.5%;
+}
+
+@font-face {
+  font-family: 'Instrument Serif fallback';
+  font-style: italic;
+  font-weight: 400;
+  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'),
+    local('Liberation Serif Italic'), local('LiberationSerif-Italic'),
+    local('Tinos Italic'), local('Tinos-Italic');
+  size-adjust: 86.6%;
+}
+
+@font-face {
+  font-family: 'Instrument Serif fallback Noto';
+  font-style: italic;
+  font-weight: 400;
+  src: local('Noto Serif Italic'), local('NotoSerif-Italic');
+  size-adjust: 75.2%;
+}
