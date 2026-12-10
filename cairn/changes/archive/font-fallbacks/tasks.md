@@ -7,4 +7,4 @@ change: font-fallbacks
 - [x] Measure width ratios per font width and weight in Chromium
 - [x] Fallback faces and font stacks
 - [x] Compare layouts with and without web fonts, Liberation and Roboto
-- [ ] Lighthouse on the live site after deployment
+- [x] Lighthouse on the live site after deployment: 100 everywhere, twice
