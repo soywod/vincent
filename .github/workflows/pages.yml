@@ -22,8 +22,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Served under /vincent/ until the site gets its own domain.
-  SITE_URL: https://soywod.github.io/vincent
+  # Custom domain, set in the repository's Pages settings.
+  SITE_URL: https://vincentdouin.fr
   ASTRO_TELEMETRY_DISABLED: 1
 
 jobs:

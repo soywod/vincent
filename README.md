@@ -1,6 +1,6 @@
 # Portfolio de Vincent Douin
 
-Site statique (Astro) de Vincent Douin, monteur vidéo et motion designer : https://soywod.github.io/vincent/
+Site statique (Astro) de Vincent Douin, monteur vidéo et motion designer : https://vincentdouin.fr/
 
 ## Développement
 
